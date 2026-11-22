@@ -30,6 +30,19 @@
                 placeholder="email@example.com"
             />
 
+            <!-- WhatsApp -->
+            <flux:input
+                name="phone"
+                :label="__('WhatsApp')"
+                :value="old('phone')"
+                type="tel"
+                required
+                autocomplete="tel"
+                inputmode="tel"
+                maxlength="15"
+                :placeholder="__('(11) 91234-5678')"
+            />
+
             <!-- Password -->
             <flux:input
                 name="password"

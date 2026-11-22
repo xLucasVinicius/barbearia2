@@ -1,6 +1,7 @@
 <?php
 
 use App\Concerns\ProfileValidationRules;
+use App\Support\Phone;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,7 @@ new #[Title('Profile settings')] class extends Component {
 
     public string $name = '';
     public string $email = '';
+    public string $phone = '';
 
     /**
      * Mount the component.
@@ -23,6 +25,7 @@ new #[Title('Profile settings')] class extends Component {
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+        $this->phone = Phone::format(Auth::user()->phone);
     }
 
     /**
@@ -36,6 +39,8 @@ new #[Title('Profile settings')] class extends Component {
             $this->email = Str::lower($this->email);
         }
 
+        $this->phone = Phone::digits($this->phone);
+
         $validated = $this->validate($this->profileRules($user->id));
 
         $user->fill($validated);
@@ -45,6 +50,8 @@ new #[Title('Profile settings')] class extends Component {
         }
 
         $user->save();
+
+        $this->phone = Phone::format($user->phone);
 
         Flux::toast(variant: 'success', text: __('Profile updated.'));
     }
@@ -86,7 +93,7 @@ new #[Title('Profile settings')] class extends Component {
 
     <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
+    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name, email address and WhatsApp')">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
 
@@ -111,6 +118,8 @@ new #[Title('Profile settings')] class extends Component {
                     </div>
                 @endif
             </div>
+
+            <flux:input wire:model="phone" :label="__('WhatsApp')" type="tel" inputmode="tel" maxlength="15" required autocomplete="tel" :placeholder="__('(11) 91234-5678')" />
 
             <div class="flex items-center gap-4">
                 <div class="flex items-center justify-end">

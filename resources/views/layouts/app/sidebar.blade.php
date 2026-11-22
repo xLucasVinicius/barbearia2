@@ -11,24 +11,32 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
+                @if (auth()->user()->isOwner())
+                    <flux:sidebar.group :heading="__('Management')" class="grid">
+                        <flux:sidebar.item icon="home" :href="route('owner.dashboard')" :current="request()->routeIs('owner.dashboard')" wire:navigate>
+                            {{ __('Owner panel') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
+
+                @if (auth()->user()->isOwner() || auth()->user()->isBarber())
+                    <flux:sidebar.group :heading="__('Attendance')" class="grid">
+                        <flux:sidebar.item icon="calendar-days" :href="route('schedule')" :current="request()->routeIs('schedule')" wire:navigate>
+                            {{ __('Schedule') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
+
+                @if (auth()->user()->isClient())
+                    <flux:sidebar.group :heading="__('Appointments')" class="grid">
+                        <flux:sidebar.item icon="calendar-days" :href="route('client.appointments')" :current="request()->routeIs('client.appointments')" wire:navigate>
+                            {{ __('My appointments') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
         </flux:sidebar>

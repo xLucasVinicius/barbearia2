@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\Phone;
 use Livewire\Livewire;
 
 test('profile page is displayed', function () {
@@ -26,6 +27,30 @@ test('profile information can be updated', function () {
     expect($user->name)->toEqual('Test User');
     expect($user->email)->toEqual('test@example.com');
     expect($user->email_verified_at)->toBeNull();
+});
+
+test('whatsapp can be updated and is stored as digits', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::settings.profile')
+        ->assertSet('phone', Phone::format($user->phone))
+        ->set('phone', '(21) 98765-4321')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors()
+        ->assertSet('phone', '(21) 98765-4321');
+
+    expect($user->refresh()->phone)->toBe('21987654321');
+});
+
+test('whatsapp must have the area code', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::settings.profile')
+        ->set('phone', '98765-4321')
+        ->call('updateProfileInformation')
+        ->assertHasErrors(['phone']);
 });
 
 test('email is stored in lowercase so the user can still log in', function () {

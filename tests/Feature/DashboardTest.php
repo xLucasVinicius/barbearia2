@@ -7,10 +7,19 @@ test('guests are redirected to the login page', function () {
     $response->assertRedirect(route('login'));
 });
 
-test('authenticated users can visit the dashboard', function () {
-    $user = User::factory()->create();
-    $this->actingAs($user);
+test('each role is sent to its own home page', function (string $state, string $home) {
+    $user = User::factory()->{$state}()->create();
 
-    $response = $this->get(route('dashboard'));
-    $response->assertOk();
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertRedirect(route($home));
+})->with([
+    'dono' => ['owner', 'owner.dashboard'],
+    'barbeiro' => ['barber', 'schedule'],
+]);
+
+test('clients are sent to their appointments', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertRedirect(route('client.appointments'));
 });
